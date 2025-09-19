@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>To‑Do List</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+        .row { display: flex; gap: .5rem; margin-top: 1rem; }
+        input[type=text] { flex: 1; padding: .6rem .8rem; border-radius: 8px; border: 1px solid #334155; background:#0b1220; color:#e5e7eb; }
+        button { padding: .55rem .9rem; border-radius: 8px; border: 0; background:#2563eb; color:white; cursor:pointer; }
+        button.secondary { background:#64748b; }
+        ul { list-style: none; padding: 0; margin-top: 1rem; }
+        li { display:flex; align-items:center; justify-content:space-between; padding:.6rem .8rem; border:1px solid #1f2937; border-radius:10px; margin-bottom:.5rem; background:#0b1220; }
+        .done { text-decoration: line-through; color:#94a3b8; }
+        .left { display:flex; align-items:center; gap:.6rem; }
+        .small { font-size: .9rem; color:#94a3b8; }
+        form.inline { display:inline; margin:0; }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <h1>To‑Do List</h1>
+        <form method="post" th:action="@{/todos}" class="row">
+            <input type="text" name="title" placeholder="Add a new task..." autofocus />
+            <button type="submit">Add</button>
+        </form>
+
+        <ul>
+            <li th:each="item : ${items}">
+                <div class="left">
+                    <form class="inline" method="post" th:action="@{'/todos/' + ${item.id} + '/toggle'}">
+                        <button type="submit" class="secondary" th:text="${item.done} ? 'Undo' : 'Done'"></button>
+                    </form>
+                    <span th:text="${item.title}" th:classappend="${item.done} ? ' done' : ''">Task</span>
+                </div>
+                <form class="inline" method="post" th:action="@{'/todos/' + ${item.id} + '/delete'}">
+                    <button type="submit" class="secondary">Delete</button>
+                </form>
+            </li>
+        </ul>
+
+        <div class="row">
+            <form method="post" th:action="@{/todos/clear-completed}">
+                <button type="submit" class="secondary">Clear completed</button>
+            </form>
+            <span class="small" th:text="${#lists.size(items)} + ' total'">0 total</span>
+        </div>
+    </main>
+</body>
+</html>
